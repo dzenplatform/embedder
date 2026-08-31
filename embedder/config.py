@@ -20,6 +20,7 @@ class Settings(BaseModel):
     realtime_batch_max_chars: int = Field(default=24000, ge=1)
     batch_max_inputs: int = Field(default=8, ge=1)
     batch_max_chars: int = Field(default=12000, ge=1)
+    request_timeout_seconds: float = Field(default=30, gt=0)
     dashboard_enabled: bool = False
     device: Literal["cpu", "mps", "cuda"] = "cpu"
 
@@ -34,6 +35,7 @@ class Settings(BaseModel):
             "realtime_batch_max_chars": "EMBEDDER_REALTIME_BATCH_MAX_CHARS",
             "batch_max_inputs": "EMBEDDER_BATCH_MAX_INPUTS",
             "batch_max_chars": "EMBEDDER_BATCH_MAX_CHARS",
+            "request_timeout_seconds": "EMBEDDER_REQUEST_TIMEOUT_SECONDS",
             "dashboard_enabled": "EMBEDDER_DASHBOARD_ENABLED",
             "device": "EMBEDDER_DEVICE",
         }

@@ -39,15 +39,21 @@
         setValue(`${priority}_queue`, count);
         document.getElementById(`${priority}_bar`).style.width = `${Math.min(100, count * queueScale)}%`;
       }
-      async function refresh() {
-        const response = await fetch('/dashboard/data', { cache: 'no-store' });
-        if (!response.ok) return;
-        const data = await response.json();
+      function applySnapshot(data) {
         setQueue('realtime', data.realtime_queue); setQueue('batch', data.batch_queue);
         setValue('completed', data.completed); setValue('failed', data.failed); setValue('encoded_inputs', data.encoded_inputs);
         setValue('last_encode_seconds', data.last_encode_seconds === null ? '—' : `${data.last_encode_seconds.toFixed(3)} s`);
       }
-      refresh(); setInterval(refresh, 2000);
+      function connect() {
+        const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const socket = new WebSocket(`${protocol}//${location.host}/dashboard/ws`);
+        socket.onmessage = (event) => {
+          const message = JSON.parse(event.data);
+          if (message.object === 'queue_snapshot') applySnapshot(message.data);
+        };
+        socket.onclose = () => setTimeout(connect, 1000);
+      }
+      connect();
     </script>
   </body>
 </html>

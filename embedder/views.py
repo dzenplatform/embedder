@@ -5,7 +5,7 @@ from pathlib import Path
 from aiohttp import web
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
-from .state import SCHEDULER_KEY, SETTINGS_KEY, TEMPLATE_ENVIRONMENT_KEY
+from .state import DASHBOARD_HUB_KEY, SCHEDULER_KEY, SETTINGS_KEY, TEMPLATE_ENVIRONMENT_KEY
 
 PRODUCT_URL = "https://dzen.dev/chat/"
 
@@ -41,3 +41,10 @@ async def dashboard(request: web.Request) -> web.Response:
 async def dashboard_data(request: web.Request) -> web.Response:
     snapshot: dict[str, int | float | None] = request.app[SCHEDULER_KEY].snapshot.__dict__
     return web.json_response(snapshot)
+
+
+async def dashboard_websocket(request: web.Request) -> web.WebSocketResponse:
+    settings = request.app[SETTINGS_KEY]
+    if not settings.dashboard_enabled:
+        raise web.HTTPNotFound()
+    return await request.app[DASHBOARD_HUB_KEY].connect(request, request.app[SCHEDULER_KEY].snapshot)

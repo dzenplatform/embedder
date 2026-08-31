@@ -7,11 +7,12 @@ from typing import Any
 from aiohttp import web
 
 from .config import Settings
+from .dashboard import DashboardHub
 from .metrics import CONTENT_TYPE_LATEST, Metrics
 from .runtime import Encoder, SentenceTransformerEncoder
 from .scheduler import EmbeddingScheduler, Priority
-from .state import METRICS_KEY, SCHEDULER_KEY, SCHEDULER_TASK_KEY, SETTINGS_KEY, TEMPLATE_ENVIRONMENT_KEY
-from .views import create_template_environment, dashboard, dashboard_data
+from .state import DASHBOARD_HUB_KEY, METRICS_KEY, SCHEDULER_KEY, SCHEDULER_TASK_KEY, SETTINGS_KEY, TEMPLATE_ENVIRONMENT_KEY
+from .views import create_template_environment, dashboard, dashboard_data, dashboard_websocket
 
 
 def _parse_input(value: Any) -> list[str]:
@@ -34,7 +35,13 @@ async def embeddings(request: web.Request) -> web.Response:
     priority: Priority = "batch" if request.headers.get("X-Dzen-Embedding-Priority") == "batch" else "realtime"
     scheduler = request.app[SCHEDULER_KEY]
     try:
-        vectors = await scheduler.submit(_parse_input(body.get("input")), priority)
+        vectors = await asyncio.wait_for(
+            scheduler.submit(_parse_input(body.get("input")), priority),
+            timeout=settings.request_timeout_seconds,
+        )
+    except TimeoutError as exc:
+        scheduler.record_timeout(priority)
+        raise web.HTTPGatewayTimeout(text="embedding request timed out") from exc
     except RuntimeError as exc:
         raise web.HTTPServiceUnavailable(text=str(exc)) from exc
     return web.json_response(
@@ -78,10 +85,12 @@ async def cleanup(app: web.Application) -> None:
     task.cancel()
     with contextlib.suppress(asyncio.CancelledError):
         await task
+    await app[DASHBOARD_HUB_KEY].close()
 
 
 def create_app(settings: Settings, encoder: Encoder) -> web.Application:
     service_metrics = Metrics()
+    dashboard_hub = DashboardHub()
     scheduler = EmbeddingScheduler(
         encoder,
         realtime_max_inputs=settings.realtime_batch_max_inputs,
@@ -89,11 +98,13 @@ def create_app(settings: Settings, encoder: Encoder) -> web.Application:
         batch_max_inputs=settings.batch_max_inputs,
         batch_max_chars=settings.batch_max_chars,
         metrics=service_metrics,
+        state_listener=dashboard_hub.broadcast,
     )
     app = web.Application()
     app[SETTINGS_KEY] = settings
     app[SCHEDULER_KEY] = scheduler
     app[METRICS_KEY] = service_metrics
+    app[DASHBOARD_HUB_KEY] = dashboard_hub
     app.router.add_get("/live", live)
     app.router.add_get("/ready", ready)
     app.router.add_get("/metrics", metrics)
@@ -102,6 +113,7 @@ def create_app(settings: Settings, encoder: Encoder) -> web.Application:
     app.router.add_get("/dashboard", dashboard)
     if settings.dashboard_enabled:
         app.router.add_get("/dashboard/data", dashboard_data)
+        app.router.add_get("/dashboard/ws", dashboard_websocket)
     app.on_startup.append(startup)
     app.on_cleanup.append(cleanup)
     return app
