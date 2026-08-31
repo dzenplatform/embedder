@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="730" viewBox="0 0 1440 730">
+<rect width="100%" height="100%" fill="#10151f"/>
+<text x="80" y="46" fill="#f8fafc" font-family="Arial, sans-serif" font-size="25" font-weight="700">Dzen Embedder connection capacity</text>
+<text x="80" y="76" fill="#b8c2d1" font-family="Arial, sans-serif" font-size="15">deepvk/USER-bge-m3 · 4 requests per connection · log scale: requests/s</text>
+<circle cx="80" cy="105" r="6" fill="#60a5fa"/>
+<text x="94" y="110" fill="#d7deea" font-family="Arial, sans-serif" font-size="14">Apple M2 Max (MPS)</text>
+<circle cx="440" cy="105" r="6" fill="#f59e0b"/>
+<text x="454" y="110" fill="#d7deea" font-family="Arial, sans-serif" font-size="14">dzen.dev GTX 1080</text>
+<circle cx="800" cy="105" r="6" fill="#34d399"/>
+<text x="814" y="110" fill="#d7deea" font-family="Arial, sans-serif" font-size="14">bear.infraforecast.com CPU</text>
+<text x="80" y="160" fill="#f8fafc" font-family="Arial, sans-serif" font-size="19" font-weight="700">Realtime</text>
+<rect x="80" y="180" width="405" height="400" fill="#151c29" stroke="#334155"/>
+<line x1="80" y1="580.0" x2="485" y2="580.0" stroke="#334155" stroke-dasharray="3 4"/>
+<text x="72" y="584.0" text-anchor="end" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">1</text>
+<line x1="80" y1="436.0" x2="485" y2="436.0" stroke="#334155" stroke-dasharray="3 4"/>
+<text x="72" y="440.0" text-anchor="end" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">10</text>
+<line x1="80" y1="292.0" x2="485" y2="292.0" stroke="#334155" stroke-dasharray="3 4"/>
+<text x="72" y="296.0" text-anchor="end" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">100</text>
+<line x1="80" y1="180.0" x2="485" y2="180.0" stroke="#334155" stroke-dasharray="3 4"/>
+<text x="72" y="184.0" text-anchor="end" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">600</text>
+<line x1="80.0" y1="580" x2="80.0" y2="585" stroke="#94a3b8"/>
+<text x="80.0" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">1</text>
+<line x1="147.5" y1="580" x2="147.5" y2="585" stroke="#94a3b8"/>
+<text x="147.5" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">2</text>
+<line x1="215.0" y1="580" x2="215.0" y2="585" stroke="#94a3b8"/>
+<text x="215.0" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">4</text>
+<line x1="282.5" y1="580" x2="282.5" y2="585" stroke="#94a3b8"/>
+<text x="282.5" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">8</text>
+<line x1="350.0" y1="580" x2="350.0" y2="585" stroke="#94a3b8"/>
+<text x="350.0" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">16</text>
+<line x1="417.5" y1="580" x2="417.5" y2="585" stroke="#94a3b8"/>
+<text x="417.5" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">32</text>
+<line x1="485.0" y1="580" x2="485.0" y2="585" stroke="#94a3b8"/>
+<text x="485.0" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">64</text>
+<text x="282.5" y="630" text-anchor="middle" fill="#b8c2d1" font-family="Arial, sans-serif" font-size="13">concurrent connections</text>
+<polyline points="80.0,428.2 147.5,343.1 215.0,328.3 282.5,271.1 350.0,233.8 417.5,209.6 485.0,197.5" fill="none" stroke="#60a5fa" stroke-width="3"/>
+<circle cx="80.0" cy="428.2" r="4" fill="#60a5fa"/>
+<circle cx="147.5" cy="343.1" r="4" fill="#60a5fa"/>
+<circle cx="215.0" cy="328.3" r="4" fill="#60a5fa"/>
+<circle cx="282.5" cy="271.1" r="4" fill="#60a5fa"/>
+<circle cx="350.0" cy="233.8" r="4" fill="#60a5fa"/>
+<circle cx="417.5" cy="209.6" r="4" fill="#60a5fa"/>
+<circle cx="485.0" cy="197.5" r="4" fill="#60a5fa"/>
+<polyline points="80.0,405.2 147.5,327.6 215.0,298.4 282.5,265.3 350.0,243.3 417.5,241.5 485.0,216.7" fill="none" stroke="#f59e0b" stroke-width="3"/>
+<circle cx="80.0" cy="405.2" r="4" fill="#f59e0b"/>
+<circle cx="147.5" cy="327.6" r="4" fill="#f59e0b"/>
+<circle cx="215.0" cy="298.4" r="4" fill="#f59e0b"/>
+<circle cx="282.5" cy="265.3" r="4" fill="#f59e0b"/>
+<circle cx="350.0" cy="243.3" r="4" fill="#f59e0b"/>
+<circle cx="417.5" cy="241.5" r="4" fill="#f59e0b"/>
+<circle cx="485.0" cy="216.7" r="4" fill="#f59e0b"/>
+<polyline points="80.0,482.1 147.5,478.6 215.0,437.9 282.5,401.8 350.0,371.5 417.5,348.0 485.0,331.5" fill="none" stroke="#34d399" stroke-width="3"/>
+<circle cx="80.0" cy="482.1" r="4" fill="#34d399"/>
+<circle cx="147.5" cy="478.6" r="4" fill="#34d399"/>
+<circle cx="215.0" cy="437.9" r="4" fill="#34d399"/>
+<circle cx="282.5" cy="401.8" r="4" fill="#34d399"/>
+<circle cx="350.0" cy="371.5" r="4" fill="#34d399"/>
+<circle cx="417.5" cy="348.0" r="4" fill="#34d399"/>
+<circle cx="485.0" cy="331.5" r="4" fill="#34d399"/>
+<text x="545" y="160" fill="#f8fafc" font-family="Arial, sans-serif" font-size="19" font-weight="700">Batch</text>
+<rect x="545" y="180" width="405" height="400" fill="#151c29" stroke="#334155"/>
+<line x1="545" y1="580.0" x2="950" y2="580.0" stroke="#334155" stroke-dasharray="3 4"/>
+<text x="537" y="584.0" text-anchor="end" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">1</text>
+<line x1="545" y1="436.0" x2="950" y2="436.0" stroke="#334155" stroke-dasharray="3 4"/>
+<text x="537" y="440.0" text-anchor="end" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">10</text>
+<line x1="545" y1="292.0" x2="950" y2="292.0" stroke="#334155" stroke-dasharray="3 4"/>
+<text x="537" y="296.0" text-anchor="end" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">100</text>
+<line x1="545" y1="180.0" x2="950" y2="180.0" stroke="#334155" stroke-dasharray="3 4"/>
+<text x="537" y="184.0" text-anchor="end" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">600</text>
+<line x1="545.0" y1="580" x2="545.0" y2="585" stroke="#94a3b8"/>
+<text x="545.0" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">1</text>
+<line x1="612.5" y1="580" x2="612.5" y2="585" stroke="#94a3b8"/>
+<text x="612.5" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">2</text>
+<line x1="680.0" y1="580" x2="680.0" y2="585" stroke="#94a3b8"/>
+<text x="680.0" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">4</text>
+<line x1="747.5" y1="580" x2="747.5" y2="585" stroke="#94a3b8"/>
+<text x="747.5" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">8</text>
+<line x1="815.0" y1="580" x2="815.0" y2="585" stroke="#94a3b8"/>
+<text x="815.0" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">16</text>
+<line x1="882.5" y1="580" x2="882.5" y2="585" stroke="#94a3b8"/>
+<text x="882.5" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">32</text>
+<line x1="950.0" y1="580" x2="950.0" y2="585" stroke="#94a3b8"/>
+<text x="950.0" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">64</text>
+<text x="747.5" y="630" text-anchor="middle" fill="#b8c2d1" font-family="Arial, sans-serif" font-size="13">concurrent connections</text>
+<polyline points="545.0,365.1 612.5,359.0 680.0,362.6 747.5,360.1 815.0,362.5 882.5,360.0 950.0,359.8" fill="none" stroke="#60a5fa" stroke-width="3"/>
+<circle cx="545.0" cy="365.1" r="4" fill="#60a5fa"/>
+<circle cx="612.5" cy="359.0" r="4" fill="#60a5fa"/>
+<circle cx="680.0" cy="362.6" r="4" fill="#60a5fa"/>
+<circle cx="747.5" cy="360.1" r="4" fill="#60a5fa"/>
+<circle cx="815.0" cy="362.5" r="4" fill="#60a5fa"/>
+<circle cx="882.5" cy="360.0" r="4" fill="#60a5fa"/>
+<circle cx="950.0" cy="359.8" r="4" fill="#60a5fa"/>
+<polyline points="545.0,366.1 612.5,365.3 680.0,365.3 747.5,365.4 815.0,365.4 882.5,365.4 950.0,365.2" fill="none" stroke="#f59e0b" stroke-width="3"/>
+<circle cx="545.0" cy="366.1" r="4" fill="#f59e0b"/>
+<circle cx="612.5" cy="365.3" r="4" fill="#f59e0b"/>
+<circle cx="680.0" cy="365.3" r="4" fill="#f59e0b"/>
+<circle cx="747.5" cy="365.4" r="4" fill="#f59e0b"/>
+<circle cx="815.0" cy="365.4" r="4" fill="#f59e0b"/>
+<circle cx="882.5" cy="365.4" r="4" fill="#f59e0b"/>
+<circle cx="950.0" cy="365.2" r="4" fill="#f59e0b"/>
+<polyline points="545.0,500.4 612.5,500.5 680.0,498.0 747.5,492.2 815.0,496.7 882.5,493.7 950.0,496.0" fill="none" stroke="#34d399" stroke-width="3"/>
+<circle cx="545.0" cy="500.4" r="4" fill="#34d399"/>
+<circle cx="612.5" cy="500.5" r="4" fill="#34d399"/>
+<circle cx="680.0" cy="498.0" r="4" fill="#34d399"/>
+<circle cx="747.5" cy="492.2" r="4" fill="#34d399"/>
+<circle cx="815.0" cy="496.7" r="4" fill="#34d399"/>
+<circle cx="882.5" cy="493.7" r="4" fill="#34d399"/>
+<circle cx="950.0" cy="496.0" r="4" fill="#34d399"/>
+<text x="1010" y="160" fill="#f8fafc" font-family="Arial, sans-serif" font-size="19" font-weight="700">Mixed</text>
+<rect x="1010" y="180" width="405" height="400" fill="#151c29" stroke="#334155"/>
+<line x1="1010" y1="580.0" x2="1415" y2="580.0" stroke="#334155" stroke-dasharray="3 4"/>
+<text x="1002" y="584.0" text-anchor="end" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">1</text>
+<line x1="1010" y1="436.0" x2="1415" y2="436.0" stroke="#334155" stroke-dasharray="3 4"/>
+<text x="1002" y="440.0" text-anchor="end" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">10</text>
+<line x1="1010" y1="292.0" x2="1415" y2="292.0" stroke="#334155" stroke-dasharray="3 4"/>
+<text x="1002" y="296.0" text-anchor="end" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">100</text>
+<line x1="1010" y1="180.0" x2="1415" y2="180.0" stroke="#334155" stroke-dasharray="3 4"/>
+<text x="1002" y="184.0" text-anchor="end" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">600</text>
+<line x1="1010.0" y1="580" x2="1010.0" y2="585" stroke="#94a3b8"/>
+<text x="1010.0" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">1</text>
+<line x1="1077.5" y1="580" x2="1077.5" y2="585" stroke="#94a3b8"/>
+<text x="1077.5" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">2</text>
+<line x1="1145.0" y1="580" x2="1145.0" y2="585" stroke="#94a3b8"/>
+<text x="1145.0" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">4</text>
+<line x1="1212.5" y1="580" x2="1212.5" y2="585" stroke="#94a3b8"/>
+<text x="1212.5" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">8</text>
+<line x1="1280.0" y1="580" x2="1280.0" y2="585" stroke="#94a3b8"/>
+<text x="1280.0" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">16</text>
+<line x1="1347.5" y1="580" x2="1347.5" y2="585" stroke="#94a3b8"/>
+<text x="1347.5" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">32</text>
+<line x1="1415.0" y1="580" x2="1415.0" y2="585" stroke="#94a3b8"/>
+<text x="1415.0" y="603" text-anchor="middle" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">64</text>
+<text x="1212.5" y="630" text-anchor="middle" fill="#b8c2d1" font-family="Arial, sans-serif" font-size="13">concurrent connections</text>
+<polyline points="1010.0,349.5 1077.5,348.0 1145.0,347.7 1212.5,348.2 1280.0,344.4 1347.5,344.0 1415.0,346.6" fill="none" stroke="#60a5fa" stroke-width="3"/>
+<circle cx="1010.0" cy="349.5" r="4" fill="#60a5fa"/>
+<circle cx="1077.5" cy="348.0" r="4" fill="#60a5fa"/>
+<circle cx="1145.0" cy="347.7" r="4" fill="#60a5fa"/>
+<circle cx="1212.5" cy="348.2" r="4" fill="#60a5fa"/>
+<circle cx="1280.0" cy="344.4" r="4" fill="#60a5fa"/>
+<circle cx="1347.5" cy="344.0" r="4" fill="#60a5fa"/>
+<circle cx="1415.0" cy="346.6" r="4" fill="#60a5fa"/>
+<polyline points="1010.0,349.8 1077.5,348.7 1145.0,349.0 1212.5,346.5 1280.0,345.2 1347.5,344.7 1415.0,344.4" fill="none" stroke="#f59e0b" stroke-width="3"/>
+<circle cx="1010.0" cy="349.8" r="4" fill="#f59e0b"/>
+<circle cx="1077.5" cy="348.7" r="4" fill="#f59e0b"/>
+<circle cx="1145.0" cy="349.0" r="4" fill="#f59e0b"/>
+<circle cx="1212.5" cy="346.5" r="4" fill="#f59e0b"/>
+<circle cx="1280.0" cy="345.2" r="4" fill="#f59e0b"/>
+<circle cx="1347.5" cy="344.7" r="4" fill="#f59e0b"/>
+<circle cx="1415.0" cy="344.4" r="4" fill="#f59e0b"/>
+<polyline points="1010.0,491.0 1077.5,491.0 1145.0,489.7 1212.5,484.9 1280.0,485.2 1347.5,486.8 1415.0,483.0" fill="none" stroke="#34d399" stroke-width="3"/>
+<circle cx="1010.0" cy="491.0" r="4" fill="#34d399"/>
+<circle cx="1077.5" cy="491.0" r="4" fill="#34d399"/>
+<circle cx="1145.0" cy="489.7" r="4" fill="#34d399"/>
+<circle cx="1212.5" cy="484.9" r="4" fill="#34d399"/>
+<circle cx="1280.0" cy="485.2" r="4" fill="#34d399"/>
+<circle cx="1347.5" cy="486.8" r="4" fill="#34d399"/>
+<circle cx="1415.0" cy="483.0" r="4" fill="#34d399"/>
+<path d="M 1409.0 477.0 L 1421.0 489.0 M 1421.0 477.0 L 1409.0 489.0" stroke="#fb7185" stroke-width="3"/>
+<text x="1411.0" y="471.0" text-anchor="end" fill="#fda4af" font-family="Arial, sans-serif" font-size="12">failure: {'200': 254, '504': 2}</text>
+<text x="80" y="695" fill="#94a3b8" font-family="Arial, sans-serif" font-size="12">A red cross marks the first level with a non-200 response. No cross means no failure through 64 connections.</text>
+</svg>

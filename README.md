@@ -118,6 +118,19 @@ MPS is macOS-only and therefore has no systemd unit; use `make run-mps`.
 make test
 ```
 
+## Connection capacity
+
+The service was measured with concurrent HTTP connections in realtime, batch,
+and mixed-priority scenarios. The chart compares Apple M2 Max (MPS),
+`dzen.dev` (NVIDIA GTX 1080), and `bear.infraforecast.com` (CPU) using the
+same model and load shape. The red cross identifies the measured failure point,
+not an unavailable environment.
+
+![Connection-capacity benchmark](docs/benchmarks/connection-capacity.svg)
+
+The complete method, results, and raw JSON are in
+[the connection-capacity report](docs/benchmarks/2026-08-31-connection-capacity.md).
+
 ## License
 
 [0BSD](LICENSE) © 2026 Milkhail Kashkin <https://dzen.dev/>.

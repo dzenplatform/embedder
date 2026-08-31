@@ -1,0 +1,165 @@
+{
+  "batch_inputs": 8,
+  "connection_levels": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64
+  ],
+  "failure_point_connections": null,
+  "levels": [
+    {
+      "connections": 1,
+      "elapsed_seconds": 0.100225,
+      "failed": false,
+      "max_seconds": 0.029726,
+      "maximum_queue": {
+        "batch": 1,
+        "realtime": 1
+      },
+      "p50_seconds": 0.02549,
+      "p95_seconds": 0.029726,
+      "requests": 4,
+      "requests_by_priority": {
+        "batch": 2,
+        "realtime": 2
+      },
+      "requests_per_second": 39.91,
+      "status_codes": {
+        "200": 4
+      }
+    },
+    {
+      "connections": 2,
+      "elapsed_seconds": 0.195921,
+      "failed": false,
+      "max_seconds": 0.05752,
+      "maximum_queue": {
+        "batch": 1,
+        "realtime": 1
+      },
+      "p50_seconds": 0.048537,
+      "p95_seconds": 0.05752,
+      "requests": 8,
+      "requests_by_priority": {
+        "batch": 4,
+        "realtime": 4
+      },
+      "requests_per_second": 40.833,
+      "status_codes": {
+        "200": 8
+      }
+    },
+    {
+      "connections": 4,
+      "elapsed_seconds": 0.389379,
+      "failed": false,
+      "max_seconds": 0.153521,
+      "maximum_queue": {
+        "batch": 3,
+        "realtime": 1
+      },
+      "p50_seconds": 0.060494,
+      "p95_seconds": 0.152697,
+      "requests": 16,
+      "requests_by_priority": {
+        "batch": 8,
+        "realtime": 8
+      },
+      "requests_per_second": 41.091,
+      "status_codes": {
+        "200": 16
+      }
+    },
+    {
+      "connections": 8,
+      "elapsed_seconds": 0.78561,
+      "failed": false,
+      "max_seconds": 0.370202,
+      "maximum_queue": {
+        "batch": 7,
+        "realtime": 3
+      },
+      "p50_seconds": 0.07838,
+      "p95_seconds": 0.358352,
+      "requests": 32,
+      "requests_by_priority": {
+        "batch": 16,
+        "realtime": 16
+      },
+      "requests_per_second": 40.733,
+      "status_codes": {
+        "200": 32
+      }
+    },
+    {
+      "connections": 16,
+      "elapsed_seconds": 1.479241,
+      "failed": false,
+      "max_seconds": 0.76757,
+      "maximum_queue": {
+        "batch": 15,
+        "realtime": 7
+      },
+      "p50_seconds": 0.069314,
+      "p95_seconds": 0.758633,
+      "requests": 64,
+      "requests_by_priority": {
+        "batch": 32,
+        "realtime": 32
+      },
+      "requests_per_second": 43.265,
+      "status_codes": {
+        "200": 64
+      }
+    },
+    {
+      "connections": 32,
+      "elapsed_seconds": 2.93641,
+      "failed": false,
+      "max_seconds": 1.596419,
+      "maximum_queue": {
+        "batch": 31,
+        "realtime": 15
+      },
+      "p50_seconds": 0.08705,
+      "p95_seconds": 1.581492,
+      "requests": 128,
+      "requests_by_priority": {
+        "batch": 64,
+        "realtime": 64
+      },
+      "requests_per_second": 43.591,
+      "status_codes": {
+        "200": 128
+      }
+    },
+    {
+      "connections": 64,
+      "elapsed_seconds": 6.128132,
+      "failed": false,
+      "max_seconds": 3.454639,
+      "maximum_queue": {
+        "batch": 63,
+        "realtime": 31
+      },
+      "p50_seconds": 0.107003,
+      "p95_seconds": 3.375019,
+      "requests": 256,
+      "requests_by_priority": {
+        "batch": 128,
+        "realtime": 128
+      },
+      "requests_per_second": 41.775,
+      "status_codes": {
+        "200": 256
+      }
+    }
+  ],
+  "model": "deepvk/USER-bge-m3",
+  "requests_per_connection": 4,
+  "scenario": "mixed"
+}
