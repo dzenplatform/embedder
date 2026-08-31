@@ -3,7 +3,7 @@ import asyncio
 import numpy as np
 import pytest
 
-from dzen_embedder.scheduler import EmbeddingScheduler
+from embedder.scheduler import EmbeddingScheduler
 
 
 class Encoder:

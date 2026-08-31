@@ -1,0 +1,29 @@
+upstream dzen_embedder {
+    server 127.0.0.1:8091;
+    keepalive 32;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name embedder.example.internal;
+
+    ssl_certificate /etc/ssl/certs/embedder.pem;
+    ssl_certificate_key /etc/ssl/private/embedder.key;
+
+    auth_basic "Dzen Embedder";
+    auth_basic_user_file /etc/nginx/.htpasswd-embedder;
+
+    location = /live {
+        proxy_pass http://dzen_embedder;
+    }
+
+    location / {
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header Authorization $http_authorization;
+        proxy_pass http://dzen_embedder;
+        proxy_read_timeout 90s;
+        proxy_send_timeout 90s;
+    }
+}

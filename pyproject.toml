@@ -19,13 +19,14 @@ dependencies = [
 test = ["pytest>=8", "pytest-asyncio>=0.24"]
 
 [project.scripts]
-dzen-embedder-serve = "dzen_embedder.app:main"
-dzen-embedder-fetch-model = "dzen_embedder.deployment:fetch_model_main"
-dzen-embedder-render-systemd = "dzen_embedder.deployment:render_systemd_main"
+dzen-embedder-serve = "embedder.app:main"
+dzen-embedder-fetch-model = "embedder.deployment:fetch_model_main"
+dzen-embedder-render-systemd = "embedder.deployment:render_systemd_main"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["."]
+include = ["embedder*"]

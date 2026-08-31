@@ -1,4 +1,4 @@
-from dzen_embedder.deployment import render_systemd_unit
+from embedder.deployment import render_systemd_unit
 
 
 def test_systemd_unit_contract() -> None:
