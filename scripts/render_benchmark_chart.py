@@ -26,6 +26,7 @@ def main() -> None:
     ]
     for index, (name, result) in enumerate(results):
         x = margin + index * group_width + group_width / 2 - bar_width
+        blocked = result.get("status") == "blocked"
         for offset, (priority, color) in enumerate((("realtime", "#f18b58"), ("batch", "#5fa8ed"))):
             value = result["priorities"][priority]["requests_per_second"]
             bar_height = chart_height * value / maximum
@@ -36,6 +37,8 @@ def main() -> None:
                 f'<text x="{bar_x + bar_width / 2:.1f}" y="{bar_y - 8:.1f}" text-anchor="middle" fill="#edf1f8" font-family="Arial" font-size="13">{value:.1f}</text>',
             ))
         elements.append(f'<text x="{x + bar_width + 6:.1f}" y="{margin + chart_height + 26}" text-anchor="middle" fill="#edf1f8" font-family="Arial" font-size="14">{name}</text>')
+        if blocked:
+            elements.append(f'<text x="{x + bar_width + 6:.1f}" y="{margin + chart_height - 12}" text-anchor="middle" fill="#f18b58" font-family="Arial" font-size="13">blocked</text>')
     elements.append("</svg>")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text("\n".join(elements) + "\n")
