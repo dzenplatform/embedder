@@ -94,13 +94,13 @@ make test
 4. Create the model directory and `/etc/dzen-embedder` with minimal
    permissions. If `/etc/dzen-embedder/embedder.env` already exists, first
    create a dated backup in the same directory without displaying its contents.
-   Generate a new file from `config.example.env`, setting at least:
+   Generate a new file from `.env.example`, setting at least:
 
 ```text
-DZEN_EMBEDDER_MODEL_ID=${MODEL_ID}
-DZEN_EMBEDDER_MODEL_DIR=${MODEL_DIR}
-DZEN_EMBEDDER_HOST=${SERVICE_HOST}
-DZEN_EMBEDDER_PORT=${SERVICE_PORT}
+EMBEDDER_MODEL_ID=${MODEL_ID}
+EMBEDDER_MODEL_DIR=${MODEL_DIR}
+EMBEDDER_HOST=${SERVICE_HOST}
+EMBEDDER_PORT=${SERVICE_PORT}
 CUDA_VISIBLE_DEVICES=0
 ```
 

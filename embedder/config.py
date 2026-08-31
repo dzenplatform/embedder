@@ -13,7 +13,7 @@ class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     model_id: str = Field(default="deepvk/USER-bge-m3", min_length=1)
-    model_dir: Path = Path("models/embedder")
+    model_dir: Path = Path("models/user-bge-m3")
     host: str = Field(default="127.0.0.1", min_length=1)
     port: int = Field(default=8091, ge=1, le=65535)
     realtime_batch_max_inputs: int = Field(default=32, ge=1)
@@ -26,16 +26,16 @@ class Settings(BaseModel):
     @classmethod
     def from_env(cls) -> "Settings":
         keys = {
-            "model_id": "DZEN_EMBEDDER_MODEL_ID",
-            "model_dir": "DZEN_EMBEDDER_MODEL_DIR",
-            "host": "DZEN_EMBEDDER_HOST",
-            "port": "DZEN_EMBEDDER_PORT",
-            "realtime_batch_max_inputs": "DZEN_EMBEDDER_REALTIME_BATCH_MAX_INPUTS",
-            "realtime_batch_max_chars": "DZEN_EMBEDDER_REALTIME_BATCH_MAX_CHARS",
-            "batch_max_inputs": "DZEN_EMBEDDER_BATCH_MAX_INPUTS",
-            "batch_max_chars": "DZEN_EMBEDDER_BATCH_MAX_CHARS",
-            "dashboard_enabled": "DZEN_EMBEDDER_DASHBOARD_ENABLED",
-            "device": "DZEN_EMBEDDER_DEVICE",
+            "model_id": "EMBEDDER_MODEL_ID",
+            "model_dir": "EMBEDDER_MODEL_DIR",
+            "host": "EMBEDDER_HOST",
+            "port": "EMBEDDER_PORT",
+            "realtime_batch_max_inputs": "EMBEDDER_REALTIME_BATCH_MAX_INPUTS",
+            "realtime_batch_max_chars": "EMBEDDER_REALTIME_BATCH_MAX_CHARS",
+            "batch_max_inputs": "EMBEDDER_BATCH_MAX_INPUTS",
+            "batch_max_chars": "EMBEDDER_BATCH_MAX_CHARS",
+            "dashboard_enabled": "EMBEDDER_DASHBOARD_ENABLED",
+            "device": "EMBEDDER_DEVICE",
         }
         return cls.model_validate(
             {field: os.environ[name] for field, name in keys.items() if name in os.environ}

@@ -13,12 +13,16 @@ venv/bin/activate:
 setup: venv/bin/activate ## install local development dependencies
 	$(SH) uv sync --extra test --active
 
-run: setup ## start the service locally
-	@if [ ! -f config.env ]; then \
-		echo "config.env is missing; run: cp config.example.env config.env"; \
-		exit 1; \
-	fi
-	@set -a; . ./config.env; set +a; $(SH) DZEN_EMBEDDER_DEVICE=$(DEVICE) dzen-embedder-serve
+.env: .env.example
+	cp .env.example .env
+
+run: setup .env ## start the service locally
+	@set -a; . ./.env; set +a; \
+	if [ ! -f "$$EMBEDDER_MODEL_DIR/modules.json" ]; then \
+		echo "Downloading embedding model to $$EMBEDDER_MODEL_DIR..."; \
+		$(SH) dzen-embedder-fetch-model --model-id "$$EMBEDDER_MODEL_ID" --model-dir "$$EMBEDDER_MODEL_DIR"; \
+	fi; \
+	$(SH) EMBEDDER_DEVICE=$(DEVICE) dzen-embedder-serve
 
 run-cpu: ## start locally on CPU
 	@$(MAKE) run DEVICE=cpu

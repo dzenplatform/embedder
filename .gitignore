@@ -3,5 +3,6 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 venv/
-config.env
+models/
+.env
 *.egg-info/

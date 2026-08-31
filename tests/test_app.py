@@ -47,9 +47,9 @@ async def test_dashboard_and_prometheus_metrics_are_exposed_when_enabled() -> No
 
 
 def test_environment_configuration_is_validated(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("DZEN_EMBEDDER_PORT", "8092")
-    monkeypatch.setenv("DZEN_EMBEDDER_DASHBOARD_ENABLED", "true")
-    monkeypatch.setenv("DZEN_EMBEDDER_DEVICE", "mps")
+    monkeypatch.setenv("EMBEDDER_PORT", "8092")
+    monkeypatch.setenv("EMBEDDER_DASHBOARD_ENABLED", "true")
+    monkeypatch.setenv("EMBEDDER_DEVICE", "mps")
     settings = Settings.from_env()
     assert settings.port == 8092
     assert settings.dashboard_enabled is True

@@ -9,7 +9,7 @@ User=deploy
 Group=deploy
 WorkingDirectory=/var/www/dzen-embedder
 EnvironmentFile=/etc/dzen-embedder/embedder.env
-Environment=DZEN_EMBEDDER_DEVICE=cpu
+Environment=EMBEDDER_DEVICE=cpu
 Environment=TOKENIZERS_PARALLELISM=false
 ExecStart=/var/www/dzen-embedder/venv/bin/dzen-embedder-serve
 Restart=always

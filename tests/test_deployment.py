@@ -7,7 +7,7 @@ def test_systemd_unit_contract() -> None:
         "User=deploy",
         "Group=deploy",
         "WorkingDirectory=/var/www/dzen-embedder",
-        "Environment=DZEN_EMBEDDER_DEVICE=cuda",
+        "Environment=EMBEDDER_DEVICE=cuda",
         "EnvironmentFile=/etc/dzen-embedder/embedder.env",
         "ExecStart=/var/www/dzen-embedder/venv/bin/dzen-embedder-serve",
         "Restart=always",
