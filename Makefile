@@ -4,7 +4,7 @@
 
 PYTHON_VERSION ?= 3.12
 DEVICE ?= cpu
-UV_PROJECT_ENVIRONMENT := venv
+export UV_PROJECT_ENVIRONMENT = venv
 SH = . venv/bin/activate &&
 
 venv/bin/activate:

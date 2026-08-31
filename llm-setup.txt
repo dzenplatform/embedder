@@ -1,0 +1,186 @@
+You are a deployment engineer. Deploy the Dzen Embedder repository to the host
+specified below, then prove that the service works. Work in order: diagnose and
+plan first, make only necessary changes second, and verify last. Never print
+secrets, private-key contents, tokens, passwords, or the complete environment
+file in the terminal, response, or a GitHub issue.
+
+## Input parameters
+
+If a value has not been supplied, request it before making any change:
+
+- `HOST`: <SSH_HOST_OR_IP>
+- `SSH_USER`: deploy
+- `SSH_PORT`: 22
+- `REPOSITORY`: git@github.com:dzenplatform/embedder.git
+- `REF`: <BRANCH_OR_COMMIT_SHA>
+- `DEPLOY_DIR`: /var/www/dzen-embedder
+- `MODE`: cpu or gpu
+- `MODEL_DIR`: /var/lib/dzen-embedder/models/user-bge-m3
+- `MODEL_ID`: deepvk/USER-bge-m3
+- `SERVICE_HOST`: 127.0.0.1
+- `SERVICE_PORT`: 8091
+
+`mps` is the Apple Silicon mode for native macOS use. It cannot be deployed as
+a Linux systemd service; use `make run-mps` on the Mac itself. Only `MODE=cpu`
+and `MODE=gpu` are permitted on the server.
+
+## Safety rules and boundaries
+
+1. Connect over SSH as `${SSH_USER}`. Before applying changes, verify the
+   hostname, current user, operating system, free disk space, memory, and
+   availability of `sudo`. Do not change SSH, the firewall, users, disks, DNS,
+   or Nginx without a separate explicit request.
+2. Do not use `git reset --hard`, delete the existing deployment directory, or
+   overwrite `/etc/dzen-embedder/embedder.env` without a backup.
+3. Deploy only the pinned `REF`. If it is a branch, include the resolved commit
+   SHA in the final report after fetching. Do not deploy local uncommitted
+   changes.
+4. Do not take an irreversible action when diagnostics show a different host,
+   repository, conflicting service, or occupied port. Describe the conflict
+   first and create a GitHub issue using the procedure below.
+5. Do not automatically switch `MODE=gpu` to CPU. If CUDA is unavailable,
+   leave the existing service unchanged, collect diagnostics, and create an
+   issue.
+
+## Pre-deployment diagnostics
+
+Check the local repository and GitHub authentication:
+
+```sh
+git remote -v
+git status --short
+git rev-parse --verify "${REF}^{commit}" || git ls-remote origin "${REF}"
+gh auth status
+```
+
+Connect to the server and read its state only:
+
+```sh
+ssh -p "${SSH_PORT}" "${SSH_USER}@${HOST}" '
+  set -eu
+  hostnamectl 2>/dev/null || hostname
+  id
+  uname -a
+  df -h / /var 2>/dev/null || df -h /
+  free -h 2>/dev/null || vm_stat 2>/dev/null || true
+  command -v uv || true
+  command -v systemctl || true
+  systemctl is-active dzen-embedder.service 2>/dev/null || true
+  ss -ltn 2>/dev/null | grep -F ":8091" || true
+  test -d "${DEPLOY_DIR}" && git -C "${DEPLOY_DIR}" remote -v || true
+'
+```
+
+For `MODE=gpu`, also check `nvidia-smi` and whether Python can use CUDA after
+the environment is created. The presence of a GPU is insufficient evidence:
+always check `torch.cuda.is_available()`.
+
+## Deployment
+
+1. Ensure that `uv` is available on the host. If it is not, install it only
+   through the official Astral installer in the `${SSH_USER}` user context,
+   open a new non-interactive shell, and check `uv --version`.
+2. Create `${DEPLOY_DIR}` only if it does not exist. Clone `REPOSITORY`; if the
+   directory is already this repository, run `git fetch --prune origin`.
+   Switch the checkout to the exact commit corresponding to `REF`. Check
+   `git -C "${DEPLOY_DIR}" rev-parse HEAD`.
+3. Run the following in `${DEPLOY_DIR}` as `${SSH_USER}`:
+
+```sh
+make setup
+make test
+```
+
+4. Create the model directory and `/etc/dzen-embedder` with minimal
+   permissions. If `/etc/dzen-embedder/embedder.env` already exists, first
+   create a dated backup in the same directory without displaying its contents.
+   Generate a new file from `config.example.env`, setting at least:
+
+```text
+DZEN_EMBEDDER_MODEL_ID=${MODEL_ID}
+DZEN_EMBEDDER_MODEL_DIR=${MODEL_DIR}
+DZEN_EMBEDDER_HOST=${SERVICE_HOST}
+DZEN_EMBEDDER_PORT=${SERVICE_PORT}
+CUDA_VISIBLE_DEVICES=0
+```
+
+   The file must have `0600` permissions and be owned by `root:root` or the
+   user that reads it through systemd. Confirm that `${SSH_USER}` can read the
+   model directory, but do not change ownership of existing data without
+   checking it first.
+5. Download the model before starting the service as `${SSH_USER}`. Do not read
+   `/etc/dzen-embedder/embedder.env` for this operation: the `0600` file is for
+   systemd only. Pass the verified input parameters directly:
+
+```sh
+sudo -u "${SSH_USER}" "${DEPLOY_DIR}/venv/bin/dzen-embedder-fetch-model" \
+  --model-id "${MODEL_ID}" \
+  --model-dir "${MODEL_DIR}"
+test -f "${MODEL_DIR}/modules.json"
+```
+
+6. Before installing the unit in GPU mode, run:
+
+```sh
+nvidia-smi
+"${DEPLOY_DIR}/venv/bin/python" -c \
+  'import torch; assert torch.cuda.is_available(), torch.cuda.get_device_name(0); print(torch.cuda.get_device_name(0))'
+```
+
+7. Install only the static unit from the repository and enable the service:
+
+```sh
+cd "${DEPLOY_DIR}"
+deploy/systemd/install.sh "${MODE}"
+```
+
+   The script selects `deploy/systemd/dzen-embedder-cpu.service` or
+   `deploy/systemd/dzen-embedder-gpu.service` and installs the canonical
+   `dzen-embedder.service`. Do not generate a unit file from Python or a
+   template.
+
+## Post-deployment verification
+
+Run the following and retain only safe command output in the final report:
+
+```sh
+sudo systemctl status dzen-embedder.service --no-pager
+sudo journalctl -u dzen-embedder.service -n 100 --no-pager
+curl --fail --silent --show-error "http://${SERVICE_HOST}:${SERVICE_PORT}/live"
+curl --fail --silent --show-error "http://${SERVICE_HOST}:${SERVICE_PORT}/ready"
+curl --fail --silent --show-error "http://${SERVICE_HOST}:${SERVICE_PORT}/metrics" | head -n 20
+```
+
+Confirm that the service is `active (running)`, `/live` and `/ready` return
+HTTP 200, and `/metrics` returns Prometheus text. If Nginx is configured, test
+its configuration with `sudo nginx -t`; do not enable or change a virtual host
+without a separate request.
+
+## Failures and GitHub issues
+
+If any mandatory step or check fails:
+
+1. Stop before the next potentially dangerous action. Collect minimal
+   diagnostics: the exact command without secrets, exit code, last 100 journal
+   lines for `dzen-embedder.service`, OS version, `uv --version`, commit SHA,
+   and selected `MODE`. For GPU, add safe `nvidia-smi` output and the result of
+   `torch.cuda.is_available()`.
+2. Before creating an issue, check whether an open issue already exists with
+   the same symptom: `gh issue list --repo dzenplatform/embedder --state open
+   --search "<short_symptom> in:title"`. If an applicable issue exists, add a
+   comment with the new diagnostics instead of creating a duplicate.
+3. If there is no duplicate, create an issue in `dzenplatform/embedder` with
+   `gh issue create`. Title: `[deploy] <MODE>: <short symptom>`. Include the
+   deployment goal, commit SHA, operating system, selected mode, safe
+   reproduction steps, actual result, expected result, and abbreviated logs.
+   Do not include `embedder.env`, SSH host/IP, tokens, key paths, or private
+   repository URLs.
+4. In the final response, provide the created or updated issue link, identify
+   the stopping point, and list only the changes that were actually applied.
+
+## Final response format
+
+Briefly list the host (without IP), commit SHA, `MODE`, installed Python and uv
+versions, systemd status, `/live` and `/ready` results, model state, and an
+issue link only if it was created or updated. Do not claim success without
+these checks.
