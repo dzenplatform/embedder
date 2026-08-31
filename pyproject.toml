@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dzen-embedder"
+version = "0.1.0"
+description = "Single-process OpenAI-compatible embedding service for Dzen"
+requires-python = ">=3.12"
+dependencies = [
+  "aiohttp>=3.10,<4",
+  "huggingface-hub>=0.27,<1",
+  "numpy>=1.26,<3",
+  "sentence-transformers>=3.3,<4",
+  "torch>=2.5,<3",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[project.scripts]
+dzen-embedder-serve = "dzen_embedder.app:main"
+dzen-embedder-fetch-model = "dzen_embedder.deployment:fetch_model_main"
+dzen-embedder-render-systemd = "dzen_embedder.deployment:render_systemd_main"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
