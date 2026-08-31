@@ -22,7 +22,7 @@ async def test_disabled_dashboard_shows_product_link() -> None:
     resolved = await app.router.resolve(request)
     response = await resolved.handler(request)
     assert response.content_type == "text/html"
-    assert b"\xd0\x94\xd0\xb0\xd1\x88\xd0\xb1\xd0\xbe\xd1\x80\xd0\xb4 \xd0\xbd\xd0\xb5 \xd0\xb4\xd0\xbe\xd1\x81\xd1\x82\xd1\x83\xd0\xbf\xd0\xb5\xd0\xbd" in response.body
+    assert b"Dashboard unavailable" in response.body
     assert b"https://dzen.dev/chat/" in response.body
 
     data_route = await app.router.resolve(make_mocked_request("GET", "/dashboard/data", app=app))
