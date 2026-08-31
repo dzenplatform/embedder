@@ -9,11 +9,13 @@ description = "Single-process OpenAI-compatible embedding service for Dzen"
 requires-python = ">=3.12"
 dependencies = [
   "aiohttp>=3.10,<4",
+  "expandvars>=1.0,<2",
   "huggingface-hub>=0.27,<1",
   "jinja2>=3.1,<4",
   "numpy>=1.26,<3",
   "prometheus-client>=0.21,<1",
   "pydantic>=2.10,<3",
+  "PyYAML>=6,<7",
   "sentence-transformers>=3.3,<4",
   "torch>=2.5,<3",
 ]
@@ -23,7 +25,7 @@ test = ["pytest>=8", "pytest-asyncio>=0.24"]
 
 [project.scripts]
 dzen-embedder-serve = "embedder.app:main"
-dzen-embedder-fetch-model = "embedder.deployment:fetch_model_main"
+dzen-embedder-fetch-model = "embedder.app:fetch_model_main"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

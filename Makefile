@@ -1,39 +1,27 @@
 .DEFAULT_GOAL := run
 
-.PHONY: setup run run-cpu run-mps run-gpu test clean help
+.PHONY: setup run test clean help
 
 PYTHON_VERSION ?= 3.12
-DEVICE ?= cpu
 export UV_PROJECT_ENVIRONMENT = venv
 SH = . venv/bin/activate &&
 
 venv/bin/activate:
 	uv venv venv --python=$(PYTHON_VERSION)
 
-setup: venv/bin/activate ## install local development dependencies
-	$(SH) uv sync --extra test --active
+setup: venv/bin/activate ## install dependencies for the configured device
+	./scripts/setup-python.sh
 
-.env: .env.example
-	cp .env.example .env
-
-run: setup .env ## start the service locally
-	@set -a; . ./.env; set +a; \
-	if [ ! -f "$$EMBEDDER_MODEL_DIR/modules.json" ]; then \
-		echo "Downloading embedding model to $$EMBEDDER_MODEL_DIR..."; \
-		$(SH) dzen-embedder-fetch-model --model-id "$$EMBEDDER_MODEL_ID" --model-dir "$$EMBEDDER_MODEL_DIR"; \
+run: ## start the prepared service locally
+	@model_dir=$$($(SH) python -c 'from embedder.config import Settings; print(Settings.load().model_dir)'); \
+	if [ ! -f "$$model_dir/modules.json" ]; then \
+		echo "Embedding model is missing; run: make setup"; \
+		exit 1; \
 	fi; \
-	$(SH) EMBEDDER_DEVICE=$(DEVICE) dzen-embedder-serve
+	$(SH) dzen-embedder-serve
 
-run-cpu: ## start locally on CPU
-	@$(MAKE) run DEVICE=cpu
-
-run-mps: ## start locally on Apple Silicon MPS
-	@$(MAKE) run DEVICE=mps
-
-run-gpu: ## start locally on a CUDA GPU
-	@$(MAKE) run DEVICE=cuda
-
-test: setup ## run tests
+test: venv/bin/activate ## run tests without downloading the model
+	./scripts/setup-python.sh --skip-model
 	$(SH) pytest -q
 
 clean: ## remove local Python environment and test artifacts

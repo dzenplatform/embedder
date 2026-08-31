@@ -8,6 +8,7 @@ from collections.abc import Awaitable, Callable
 from typing import Literal
 
 from .metrics import Metrics
+from .process import rss_bytes
 from .runtime import Encoder, vectors_from_result
 
 
@@ -33,6 +34,7 @@ class SchedulerSnapshot:
     encoded_inputs: int
     active_batch_inputs: int
     last_encode_seconds: float | None
+    process_rss_bytes: int | None
 
 
 class EmbeddingScheduler:
@@ -84,6 +86,7 @@ class EmbeddingScheduler:
             encoded_inputs=self._encoded_inputs,
             active_batch_inputs=self._active_batch_inputs,
             last_encode_seconds=self._last_encode_seconds,
+            process_rss_bytes=rss_bytes(),
         )
 
     async def submit(self, inputs: list[str], priority: Priority) -> list[list[float]]:

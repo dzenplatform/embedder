@@ -7,8 +7,12 @@ batch requests.
 
 ## Deploy with an agent
 
-Copy the URL of [llm-setup.txt](https://github.com/dzenplatform/embedder/blob/master/llm-setup.txt)
-and give it to your coding agent to diagnose the host and deploy the project.
+Copy this prompt and give it to your coding agent:
+
+```text
+Read and follow the deployment instructions at:
+https://raw.githubusercontent.com/dzenplatform/embedder/master/llm-setup.txt
+```
 
 ## Local setup
 
@@ -17,10 +21,9 @@ make setup
 make run
 ```
 
-On its first run, `make run` creates `.env` from the example and downloads
-the model to `models/user-bge-m3`. That directory is ignored by Git, so it can
-be removed together with the local checkout. To use a different location,
-change `EMBEDDER_MODEL_DIR` in `.env`.
+`make setup` installs dependencies and downloads the model to
+`models/user-bge-m3`. That directory is ignored by Git, so it can be removed
+together with the local checkout.
 
 ## Runtime device
 
@@ -28,30 +31,47 @@ The service accepts three explicit devices: `cpu`, `mps` (Apple Silicon Metal
 Performance Shaders), and `cuda` (NVIDIA GPU). `mps` is the intended correction
 for “mpl”; there is no PyTorch device named `mpl`.
 
-For local development, select one without editing `.env`:
+Set the device in `local.yaml` before setup:
 
-```sh
-make run-cpu
-make run-mps
-make run-gpu
+```yaml
+device: cpu
 ```
 
-The generic form is `make run DEVICE=cpu|mps|cuda`. The requested value is
-passed as `EMBEDDER_DEVICE` and the service fails during model loading if
-the selected backend is unavailable.
+`local.yaml` is optional and is merged over the tracked
+`embedder/config.yaml`. For a one-off override, use the setting field name as
+an environment variable:
 
-For Docker, use `EMBEDDER_DEVICE=cpu` without `--gpus all`, or
-`EMBEDDER_DEVICE=cuda` together with `--gpus all`. MPS requires a native
-macOS Python process, so use `make run-mps`; Docker Desktop does not expose the
-Metal backend to this Linux container.
+```sh
+DEVICE=mps make setup
+DEVICE=mps make run
+```
+
+The service fails during model loading if the selected backend is unavailable.
+
+`make setup` reads `device` from the merged YAML configuration. On Linux it installs the
+CPU-only PyTorch wheel for `cpu`, and the CUDA wheel selected by
+`pytorch_cuda_index` for `cuda` (default: `cu126`). On macOS, `mps` uses the
+regular PyTorch wheel and verifies that MPS is available. Set the intended
+device in `local.yaml` before the first `make setup` or after changing hardware.
+
+`make run` only starts a prepared service. If the environment or model is
+missing, it stops with the corresponding `make setup` instruction.
+
+For Docker, use `DEVICE=cpu` without `--gpus all`, or `DEVICE=cuda` together
+with `--gpus all`. MPS requires a native macOS Python process, so use
+`DEVICE=mps make run`; Docker Desktop
+does not expose the Metal backend to this Linux container.
 
 ## Configuration
 
-Copy `.env.example` to `.env` and set the model, model directory,
-listener, device and queue limits. `CUDA_VISIBLE_DEVICES` selects the NVIDIA
-GPU only for the `cuda` device; run exactly one service process per GPU.
+`embedder/config.yaml` contains the defaults. Put local or deployment-specific
+overrides in `local.yaml`; environment variables whose names match a settings
+field case-insensitively override both YAML files. For example, `PORT=18091`
+and `DASHBOARD_ENABLED=true` override those settings. `CUDA_VISIBLE_DEVICES`
+selects the NVIDIA GPU only for the `cuda` device; run exactly one service
+process per GPU.
 
-Set `EMBEDDER_DASHBOARD_ENABLED=true` only when the internal queue page
+Set `dashboard_enabled: true` in `local.yaml` only when the internal queue page
 must be available. Otherwise `/dashboard` shows an unavailable page with a link
 to Dzen Chat; its JSON data endpoint is not registered. Prometheus metrics are
 always exposed at `/metrics` for scraping by the monitoring system.
@@ -73,20 +93,18 @@ Requests without it are realtime.
 docker build -t dzen-embedder .
 # CPU
 docker run --rm \
-  --env-file .env \
-  -e EMBEDDER_DEVICE=cpu \
-  -e EMBEDDER_HOST=0.0.0.0 \
-  -e EMBEDDER_MODEL_DIR=/models/user-bge-m3 \
+  -e DEVICE=cpu \
+  -e HOST=0.0.0.0 \
+  -e MODEL_DIR=/models/user-bge-m3 \
   -v /var/lib/dzen-embedder/models:/models \
   -p 127.0.0.1:8091:8091 \
   dzen-embedder
 
 # NVIDIA CUDA GPU
 docker run --rm --gpus all \
-  --env-file .env \
-  -e EMBEDDER_DEVICE=cuda \
-  -e EMBEDDER_HOST=0.0.0.0 \
-  -e EMBEDDER_MODEL_DIR=/models/user-bge-m3 \
+  -e DEVICE=cuda \
+  -e HOST=0.0.0.0 \
+  -e MODEL_DIR=/models/user-bge-m3 \
   -v /var/lib/dzen-embedder/models:/models \
   -p 127.0.0.1:8091:8091 \
   dzen-embedder
@@ -98,19 +116,21 @@ container. The authenticated Nginx reverse-proxy example is in
 
 ## Systemd
 
-The static Linux units are `deploy/systemd/dzen-embedder-cpu.service` and
-`deploy/systemd/dzen-embedder-gpu.service`. Install or switch the active mode:
+The static Linux units are `deploy/systemd/embedder-cpu.service` and
+`deploy/systemd/embedder-gpu.service`. Install or switch the active mode:
 
 ```sh
-sudo install -D -m 600 .env /etc/dzen-embedder/embedder.env
+# local.yaml is in the repository root on the server
+make setup
 deploy/systemd/install.sh cpu
-# Later, switch to NVIDIA CUDA:
+# Later, set `device: cuda` in local.yaml, then:
+make setup
 deploy/systemd/install.sh gpu
 ```
 
-Each unit pins `EMBEDDER_DEVICE` independently from `.env`. The
-units assume the checkout is `/var/www/dzen-embedder` and run as `deploy`.
-MPS is macOS-only and therefore has no systemd unit; use `make run-mps`.
+Each unit pins `DEVICE` independently from YAML. The units assume the checkout
+is `/var/www/dzen-embedder` and run as `deploy`. MPS is macOS-only and therefore
+has no systemd unit; use `DEVICE=mps make run`.
 
 ## Tests
 

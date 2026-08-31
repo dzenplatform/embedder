@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dzen Embedder API</title>
+    <style>
+      :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background: #12151b; color: #edf1f8; }
+      body { max-width: 900px; margin: 0 auto; padding: 32px 20px 48px; line-height: 1.55; }
+      h1 { margin: 0 0 8px; } h2 { margin-top: 38px; } h3 { margin-top: 28px; }
+      p, li { color: #c8d1df; } code { color: #dceaff; } pre { overflow-x: auto; background: #1c222d; border: 1px solid #303a4b; border-radius: 10px; padding: 16px; color: #dceaff; }
+      a { color: #79b9ff; } .endpoint { color: #9cadc5; }
+    </style>
+  </head>
+  <body>
+    <p><a href="/">Dashboard</a></p>
+    <h1>Embedding API</h1>
+    <p class="endpoint">OpenAI-compatible API. Configured model: <code>{{ model_id }}</code>.</p>
+
+    <h2>Endpoints</h2>
+    <ul>
+      <li><code>GET /live</code> — process liveness.</li>
+      <li><code>GET /ready</code> — ready state and scheduler queues.</li>
+      <li><code>GET /metrics</code> — Prometheus metrics.</li>
+      <li><code>POST /v1/embeddings</code> — embeddings for one string or a non-empty array of strings.</li>
+    </ul>
+
+    <h2>Create embeddings</h2>
+    <p>Only <code>encoding_format: "float"</code> is supported. The <code>model</code> value must equal the configured model ID.</p>
+    <pre><code>curl --fail --silent {{ service_url }}/v1/embeddings \
+  -H 'content-type: application/json' \
+  --data '{"model":"{{ model_id }}","input":["hello","world"],"encoding_format":"float"}'</code></pre>
+    <p>The response follows the OpenAI embeddings shape: <code>object</code>, <code>data[].embedding</code>, <code>model</code>, and <code>usage</code>.</p>
+
+    <h2>Priority modes</h2>
+    <p>Requests without a priority header are realtime and are served before batch work. Use batch only for deferred indexing work.</p>
+    <pre><code>curl --fail --silent {{ service_url }}/v1/embeddings \
+  -H 'content-type: application/json' \
+  -H 'X-Dzen-Embedding-Priority: batch' \
+  --data '{"model":"{{ model_id }}","input":"document for background indexing"}'</code></pre>
+
+    <h2>Load-test examples</h2>
+    <p>Each command below sends exactly 100 requests with up to 10 concurrent requests. Run one mode at a time against a non-production instance.</p>
+
+    <h3>100 realtime requests</h3>
+    <pre><code>endpoint={{ service_url }}/v1/embeddings
+model='{{ model_id }}'
+for n in $(seq 1 100); do
+  curl --fail --silent --show-error "$endpoint" \
+    -H 'content-type: application/json' \
+    --data "{\"model\":\"$model\",\"input\":\"realtime test $n\"}" &
+  if (( n % 10 == 0 )); then wait; fi
+done
+wait</code></pre>
+
+    <h3>100 batch requests</h3>
+    <pre><code>endpoint={{ service_url }}/v1/embeddings
+model='{{ model_id }}'
+for n in $(seq 1 100); do
+  curl --fail --silent --show-error "$endpoint" \
+    -H 'content-type: application/json' \
+    -H 'X-Dzen-Embedding-Priority: batch' \
+    --data "{\"model\":\"$model\",\"input\":\"batch test $n\"}" &
+  if (( n % 10 == 0 )); then wait; fi
+done
+wait</code></pre>
+  </body>
+</html>

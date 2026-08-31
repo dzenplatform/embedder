@@ -1,76 +1,35 @@
 from __future__ import annotations
 
+import argparse
 import asyncio
 import contextlib
-from typing import Any
+from pathlib import Path
 
 from aiohttp import web
+from huggingface_hub import snapshot_download
 
 from .config import Settings
-from .dashboard import DashboardHub
-from .metrics import CONTENT_TYPE_LATEST, Metrics
+from .metrics import Metrics
+from .routes import setup_routes
 from .runtime import Encoder, SentenceTransformerEncoder
-from .scheduler import EmbeddingScheduler, Priority
+from .scheduler import EmbeddingScheduler
 from .state import DASHBOARD_HUB_KEY, METRICS_KEY, SCHEDULER_KEY, SCHEDULER_TASK_KEY, SETTINGS_KEY, TEMPLATE_ENVIRONMENT_KEY
-from .views import create_template_environment, dashboard, dashboard_data, dashboard_websocket
+from .views import DashboardHub, create_template_environment
 
 
-def _parse_input(value: Any) -> list[str]:
-    if isinstance(value, str):
-        return [value]
-    if isinstance(value, list) and value and all(isinstance(item, str) for item in value):
-        return value
-    raise web.HTTPBadRequest(text="input must be a string or non-empty array of strings")
+def fetch_model(*, model_id: str, model_dir: Path) -> Path:
+    snapshot_download(repo_id=model_id, local_dir=str(model_dir))
+    if not (model_dir / "modules.json").is_file():
+        raise RuntimeError(f"downloaded model is incomplete: {model_dir}")
+    return model_dir
 
 
-async def embeddings(request: web.Request) -> web.Response:
-    body = await request.json()
-    if not isinstance(body, dict):
-        raise web.HTTPBadRequest(text="request body must be an object")
-    settings = request.app[SETTINGS_KEY]
-    if body.get("model") != settings.model_id:
-        raise web.HTTPBadRequest(text="unknown embedding model")
-    if body.get("encoding_format", "float") != "float":
-        raise web.HTTPBadRequest(text="only encoding_format=float is supported")
-    priority: Priority = "batch" if request.headers.get("X-Dzen-Embedding-Priority") == "batch" else "realtime"
-    scheduler = request.app[SCHEDULER_KEY]
-    try:
-        vectors = await asyncio.wait_for(
-            scheduler.submit(_parse_input(body.get("input")), priority),
-            timeout=settings.request_timeout_seconds,
-        )
-    except TimeoutError as exc:
-        scheduler.record_timeout(priority)
-        raise web.HTTPGatewayTimeout(text="embedding request timed out") from exc
-    except RuntimeError as exc:
-        raise web.HTTPServiceUnavailable(text=str(exc)) from exc
-    return web.json_response(
-        {
-            "object": "list",
-            "data": [
-                {"object": "embedding", "index": index, "embedding": vector}
-                for index, vector in enumerate(vectors)
-            ],
-            "model": settings.model_id,
-            "usage": {"prompt_tokens": 0, "total_tokens": 0},
-        }
-    )
-
-
-async def live(_request: web.Request) -> web.Response:
-    return web.json_response({"status": "ok"})
-
-
-async def ready(request: web.Request) -> web.Response:
-    scheduler = request.app[SCHEDULER_KEY]
-    if scheduler.draining:
-        raise web.HTTPServiceUnavailable(text="embedding service is draining")
-    return web.json_response({"status": "ok", "queues": scheduler.queue_sizes})
-
-
-async def metrics(request: web.Request) -> web.Response:
-    service_metrics = request.app[METRICS_KEY]
-    return web.Response(body=service_metrics.render(), headers={"Content-Type": CONTENT_TYPE_LATEST})
+def fetch_model_main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model-id", required=True)
+    parser.add_argument("--model-dir", required=True, type=Path)
+    args = parser.parse_args()
+    fetch_model(model_id=args.model_id, model_dir=args.model_dir)
 
 
 async def startup(app: web.Application) -> None:
@@ -105,22 +64,15 @@ def create_app(settings: Settings, encoder: Encoder) -> web.Application:
     app[SCHEDULER_KEY] = scheduler
     app[METRICS_KEY] = service_metrics
     app[DASHBOARD_HUB_KEY] = dashboard_hub
-    app.router.add_get("/live", live)
-    app.router.add_get("/ready", ready)
-    app.router.add_get("/metrics", metrics)
-    app.router.add_post("/v1/embeddings", embeddings)
     app[TEMPLATE_ENVIRONMENT_KEY] = create_template_environment()
-    app.router.add_get("/dashboard", dashboard)
-    if settings.dashboard_enabled:
-        app.router.add_get("/dashboard/data", dashboard_data)
-        app.router.add_get("/dashboard/ws", dashboard_websocket)
+    setup_routes(app)
     app.on_startup.append(startup)
     app.on_cleanup.append(cleanup)
     return app
 
 
 def main() -> None:
-    settings = Settings.from_env()
+    settings = Settings.load()
     web.run_app(
         create_app(settings, SentenceTransformerEncoder(settings)),
         host=settings.host,

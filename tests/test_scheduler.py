@@ -79,6 +79,7 @@ async def test_snapshot_tracks_queue_and_completed_work() -> None:
     job = asyncio.create_task(scheduler.submit(["queue"], "batch"))
     await asyncio.sleep(0)
     assert scheduler.snapshot.batch_queue == 1
+    assert scheduler.snapshot.process_rss_bytes is not None
     runner = asyncio.create_task(scheduler.run())
     try:
         assert await job == [[5.0]]

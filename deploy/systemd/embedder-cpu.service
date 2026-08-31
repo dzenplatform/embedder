@@ -1,5 +1,5 @@
 [Unit]
-Description=Dzen embedding service (NVIDIA CUDA GPU)
+Description=Dzen embedding service (CPU)
 After=network-online.target
 Wants=network-online.target
 
@@ -8,8 +8,7 @@ Type=simple
 User=deploy
 Group=deploy
 WorkingDirectory=/var/www/dzen-embedder
-EnvironmentFile=/etc/dzen-embedder/embedder.env
-Environment=EMBEDDER_DEVICE=cuda
+Environment=DEVICE=cpu
 Environment=TOKENIZERS_PARALLELISM=false
 ExecStart=/var/www/dzen-embedder/venv/bin/dzen-embedder-serve
 Restart=always

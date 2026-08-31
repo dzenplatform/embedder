@@ -21,8 +21,8 @@ If a value has not been supplied, request it before making any change:
 - `SERVICE_PORT`: 8091
 
 `mps` is the Apple Silicon mode for native macOS use. It cannot be deployed as
-a Linux systemd service; use `make run-mps` on the Mac itself. Only `MODE=cpu`
-and `MODE=gpu` are permitted on the server.
+a Linux systemd service; use `DEVICE=mps make run` on the Mac itself.
+Only `MODE=cpu` and `MODE=gpu` are permitted on the server.
 
 ## Safety rules and boundaries
 
@@ -30,8 +30,7 @@ and `MODE=gpu` are permitted on the server.
    hostname, current user, operating system, free disk space, memory, and
    availability of `sudo`. Do not change SSH, the firewall, users, disks, DNS,
    or Nginx without a separate explicit request.
-2. Do not use `git reset --hard`, delete the existing deployment directory, or
-   overwrite `/etc/dzen-embedder/embedder.env` without a backup.
+2. Do not use `git reset --hard` or delete the existing deployment directory.
 3. Deploy only the pinned `REF`. If it is a branch, include the resolved commit
    SHA in the final report after fetching. Do not deploy local uncommitted
    changes.
@@ -65,7 +64,7 @@ ssh -p "${SSH_PORT}" "${SSH_USER}@${HOST}" '
   free -h 2>/dev/null || vm_stat 2>/dev/null || true
   command -v uv || true
   command -v systemctl || true
-  systemctl is-active dzen-embedder.service 2>/dev/null || true
+  systemctl is-active embedder.service 2>/dev/null || true
   ss -ltn 2>/dev/null | grep -F ":8091" || true
   test -d "${DEPLOY_DIR}" && git -C "${DEPLOY_DIR}" remote -v || true
 '
@@ -84,40 +83,41 @@ always check `torch.cuda.is_available()`.
    directory is already this repository, run `git fetch --prune origin`.
    Switch the checkout to the exact commit corresponding to `REF`. Check
    `git -C "${DEPLOY_DIR}" rev-parse HEAD`.
-3. Run the following in `${DEPLOY_DIR}` as `${SSH_USER}`:
+3. Create the model directory and `${DEPLOY_DIR}/local.yaml` before running
+   setup. Set ownership so `${SSH_USER}` can write the model directory. Keep
+   `local.yaml` in the deployment root: it is merged over the tracked
+   `embedder/config.yaml` and is ignored by Git. Convert the deployment mode
+   to the PyTorch device name and create it with:
+
+```sh
+case "${MODE}" in
+  cpu) device=cpu ;;
+  gpu) device=cuda ;;
+  *) echo "MODE must be cpu or gpu" >&2; exit 2 ;;
+esac
+cat > "${DEPLOY_DIR}/local.yaml" <<EOF
+model_id: ${MODEL_ID}
+model_dir: ${MODEL_DIR}
+host: ${SERVICE_HOST}
+port: ${SERVICE_PORT}
+device: ${device}
+EOF
+```
+
+4. Run the following in `${DEPLOY_DIR}` as `${SSH_USER}`. `make setup` installs
+   the dependencies for `device` and downloads the model if it is not
+   already present:
 
 ```sh
 make setup
 make test
-```
-
-4. Create the model directory and `/etc/dzen-embedder` with minimal
-   permissions. If `/etc/dzen-embedder/embedder.env` already exists, first
-   create a dated backup in the same directory without displaying its contents.
-   Generate a new file from `.env.example`, setting at least:
-
-```text
-EMBEDDER_MODEL_ID=${MODEL_ID}
-EMBEDDER_MODEL_DIR=${MODEL_DIR}
-EMBEDDER_HOST=${SERVICE_HOST}
-EMBEDDER_PORT=${SERVICE_PORT}
-CUDA_VISIBLE_DEVICES=0
-```
-
-   The file must have `0600` permissions and be owned by `root:root` or the
-   user that reads it through systemd. Confirm that `${SSH_USER}` can read the
-   model directory, but do not change ownership of existing data without
-   checking it first.
-5. Download the model before starting the service as `${SSH_USER}`. Do not read
-   `/etc/dzen-embedder/embedder.env` for this operation: the `0600` file is for
-   systemd only. Pass the verified input parameters directly:
-
-```sh
-sudo -u "${SSH_USER}" "${DEPLOY_DIR}/venv/bin/dzen-embedder-fetch-model" \
-  --model-id "${MODEL_ID}" \
-  --model-dir "${MODEL_DIR}"
 test -f "${MODEL_DIR}/modules.json"
 ```
+
+5. Confirm that `${SSH_USER}` can read the model directory, but do not change
+   ownership of existing data without checking it first. The systemd unit reads
+   configuration from `${DEPLOY_DIR}/local.yaml`; do not generate a unit or
+   create a second configuration file under `/etc`.
 
 6. Before installing the unit in GPU mode, run:
 
@@ -134,9 +134,10 @@ cd "${DEPLOY_DIR}"
 deploy/systemd/install.sh "${MODE}"
 ```
 
-   The script selects `deploy/systemd/dzen-embedder-cpu.service` or
-   `deploy/systemd/dzen-embedder-gpu.service` and installs the canonical
-   `dzen-embedder.service`. Do not generate a unit file from Python or a
+   The script selects `deploy/systemd/embedder-cpu.service` or
+   `deploy/systemd/embedder-gpu.service` and installs the canonical
+   `embedder.service`. It disables a pre-existing `dzen-embedder.service` to
+   prevent a port conflict. Do not generate a unit file from Python or a
    template.
 
 ## Post-deployment verification
@@ -144,8 +145,8 @@ deploy/systemd/install.sh "${MODE}"
 Run the following and retain only safe command output in the final report:
 
 ```sh
-sudo systemctl status dzen-embedder.service --no-pager
-sudo journalctl -u dzen-embedder.service -n 100 --no-pager
+sudo systemctl status embedder.service --no-pager
+sudo journalctl -u embedder.service -n 100 --no-pager
 curl --fail --silent --show-error "http://${SERVICE_HOST}:${SERVICE_PORT}/live"
 curl --fail --silent --show-error "http://${SERVICE_HOST}:${SERVICE_PORT}/ready"
 curl --fail --silent --show-error "http://${SERVICE_HOST}:${SERVICE_PORT}/metrics" | head -n 20
@@ -162,7 +163,7 @@ If any mandatory step or check fails:
 
 1. Stop before the next potentially dangerous action. Collect minimal
    diagnostics: the exact command without secrets, exit code, last 100 journal
-   lines for `dzen-embedder.service`, OS version, `uv --version`, commit SHA,
+   lines for `embedder.service`, OS version, `uv --version`, commit SHA,
    and selected `MODE`. For GPU, add safe `nvidia-smi` output and the result of
    `torch.cuda.is_available()`.
 2. Before creating an issue, check whether an open issue already exists with
@@ -173,7 +174,7 @@ If any mandatory step or check fails:
    `gh issue create`. Title: `[deploy] <MODE>: <short symptom>`. Include the
    deployment goal, commit SHA, operating system, selected mode, safe
    reproduction steps, actual result, expected result, and abbreviated logs.
-   Do not include `embedder.env`, SSH host/IP, tokens, key paths, or private
+   Do not include `local.yaml`, SSH host/IP, tokens, key paths, or private
    repository URLs.
 4. In the final response, provide the created or updated issue link, identify
    the stopping point, and list only the changes that were actually applied.

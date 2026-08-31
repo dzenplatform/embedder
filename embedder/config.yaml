@@ -1,0 +1,12 @@
+model_id: deepvk/USER-bge-m3
+model_dir: models/user-bge-m3
+host: 127.0.0.1
+port: 8091
+realtime_batch_max_inputs: 32
+realtime_batch_max_chars: 24000
+batch_max_inputs: 8
+batch_max_chars: 12000
+request_timeout_seconds: 30
+dashboard_enabled: false
+device: cpu
+pytorch_cuda_index: cu126
