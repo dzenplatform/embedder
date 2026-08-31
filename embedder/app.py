@@ -7,8 +7,11 @@ from typing import Any
 from aiohttp import web
 
 from .config import Settings
+from .metrics import CONTENT_TYPE_LATEST, Metrics
 from .runtime import Encoder, SentenceTransformerEncoder
 from .scheduler import EmbeddingScheduler, Priority
+from .state import METRICS_KEY, SCHEDULER_KEY, SCHEDULER_TASK_KEY, SETTINGS_KEY, TEMPLATE_ENVIRONMENT_KEY
+from .views import create_template_environment, dashboard, dashboard_data
 
 
 def _parse_input(value: Any) -> list[str]:
@@ -23,13 +26,13 @@ async def embeddings(request: web.Request) -> web.Response:
     body = await request.json()
     if not isinstance(body, dict):
         raise web.HTTPBadRequest(text="request body must be an object")
-    settings: Settings = request.app["settings"]
+    settings = request.app[SETTINGS_KEY]
     if body.get("model") != settings.model_id:
         raise web.HTTPBadRequest(text="unknown embedding model")
     if body.get("encoding_format", "float") != "float":
         raise web.HTTPBadRequest(text="only encoding_format=float is supported")
     priority: Priority = "batch" if request.headers.get("X-Dzen-Embedding-Priority") == "batch" else "realtime"
-    scheduler: EmbeddingScheduler = request.app["scheduler"]
+    scheduler = request.app[SCHEDULER_KEY]
     try:
         vectors = await scheduler.submit(_parse_input(body.get("input")), priority)
     except RuntimeError as exc:
@@ -52,40 +55,53 @@ async def live(_request: web.Request) -> web.Response:
 
 
 async def ready(request: web.Request) -> web.Response:
-    scheduler: EmbeddingScheduler = request.app["scheduler"]
+    scheduler = request.app[SCHEDULER_KEY]
     if scheduler.draining:
         raise web.HTTPServiceUnavailable(text="embedding service is draining")
     return web.json_response({"status": "ok", "queues": scheduler.queue_sizes})
 
 
+async def metrics(request: web.Request) -> web.Response:
+    service_metrics = request.app[METRICS_KEY]
+    return web.Response(body=service_metrics.render(), headers={"Content-Type": CONTENT_TYPE_LATEST})
+
+
 async def startup(app: web.Application) -> None:
-    scheduler: EmbeddingScheduler = app["scheduler"]
-    app["scheduler_task"] = asyncio.create_task(scheduler.run())
+    scheduler = app[SCHEDULER_KEY]
+    app[SCHEDULER_TASK_KEY] = asyncio.create_task(scheduler.run())
 
 
 async def cleanup(app: web.Application) -> None:
-    scheduler: EmbeddingScheduler = app["scheduler"]
+    scheduler = app[SCHEDULER_KEY]
     scheduler.draining = True
-    task: asyncio.Task[None] = app["scheduler_task"]
+    task = app[SCHEDULER_TASK_KEY]
     task.cancel()
     with contextlib.suppress(asyncio.CancelledError):
         await task
 
 
 def create_app(settings: Settings, encoder: Encoder) -> web.Application:
+    service_metrics = Metrics()
     scheduler = EmbeddingScheduler(
         encoder,
         realtime_max_inputs=settings.realtime_batch_max_inputs,
         realtime_max_chars=settings.realtime_batch_max_chars,
         batch_max_inputs=settings.batch_max_inputs,
         batch_max_chars=settings.batch_max_chars,
+        metrics=service_metrics,
     )
     app = web.Application()
-    app["settings"] = settings
-    app["scheduler"] = scheduler
+    app[SETTINGS_KEY] = settings
+    app[SCHEDULER_KEY] = scheduler
+    app[METRICS_KEY] = service_metrics
     app.router.add_get("/live", live)
     app.router.add_get("/ready", ready)
+    app.router.add_get("/metrics", metrics)
     app.router.add_post("/v1/embeddings", embeddings)
+    app[TEMPLATE_ENVIRONMENT_KEY] = create_template_environment()
+    app.router.add_get("/dashboard", dashboard)
+    if settings.dashboard_enabled:
+        app.router.add_get("/dashboard/data", dashboard_data)
     app.on_startup.append(startup)
     app.on_cleanup.append(cleanup)
     return app

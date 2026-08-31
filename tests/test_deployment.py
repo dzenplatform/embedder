@@ -1,23 +1,15 @@
-from embedder.deployment import render_systemd_unit
+from pathlib import Path
 
 
 def test_systemd_unit_contract() -> None:
-    unit = render_systemd_unit(
-        user="deploy",
-        group="deploy",
-        working_directory="/srv/embedder",
-        python="/srv/embedder/venv/bin/python",
-        model_id="deepvk/USER-bge-m3",
-        model_dir="/srv/embedder/models/embedder",
-        cuda_visible_devices="0",
-    )
+    unit = (Path(__file__).parents[1] / "deploy/systemd/dzen-embedder-gpu.service").read_text()
     for required in (
         "User=deploy",
         "Group=deploy",
-        "WorkingDirectory=/srv/embedder",
-        "DZEN_EMBEDDER_MODEL_DIR=/srv/embedder/models/embedder",
-        "CUDA_VISIBLE_DEVICES=0",
-        "ExecStart=/srv/embedder/venv/bin/python -m dzen_embedder.app",
+        "WorkingDirectory=/var/www/dzen-embedder",
+        "Environment=DZEN_EMBEDDER_DEVICE=cuda",
+        "EnvironmentFile=/etc/dzen-embedder/embedder.env",
+        "ExecStart=/var/www/dzen-embedder/venv/bin/dzen-embedder-serve",
         "Restart=always",
         "TimeoutStopSec=90",
     ):

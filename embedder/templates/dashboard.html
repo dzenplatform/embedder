@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dzen Embedder dashboard</title>
+    <style>
+      :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background: #12151b; color: #edf1f8; }
+      body { max-width: 920px; margin: 0 auto; padding: 32px 20px 48px; }
+      h1 { margin: 0; font-size: 28px; } .model { color: #9cadc5; margin: 8px 0 30px; }
+      .queues, .stats { display: grid; gap: 16px; } .queues { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; }
+      .card { background: #1c222d; border: 1px solid #303a4b; border-radius: 12px; padding: 18px; }
+      .label { color: #9cadc5; font-size: 13px; } .value { font-size: 32px; font-weight: 650; margin-top: 8px; }
+      .bar { height: 10px; background: #2d3748; border-radius: 10px; margin-top: 18px; overflow: hidden; }
+      .fill { height: 100%; width: 0; transition: width .25s ease; } .realtime { background: #f18b58; } .batch { background: #5fa8ed; }
+      footer { color: #9cadc5; font-size: 13px; margin-top: 28px; } a { color: #79b9ff; }
+      @media (max-width: 650px) { .queues, .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    </style>
+  </head>
+  <body>
+    <h1>Embedding queue</h1>
+    <p class="model">{{ model_id }}</p>
+    <section class="queues">
+      <div class="card"><div class="label">Realtime queue</div><div class="value" id="realtime_queue">{{ snapshot.realtime_queue }}</div><div class="bar"><div class="fill realtime" id="realtime_bar"></div></div></div>
+      <div class="card"><div class="label">Batch queue</div><div class="value" id="batch_queue">{{ snapshot.batch_queue }}</div><div class="bar"><div class="fill batch" id="batch_bar"></div></div></div>
+    </section>
+    <section class="stats">
+      <div class="card"><div class="label">Completed</div><div class="value" id="completed">{{ snapshot.completed }}</div></div>
+      <div class="card"><div class="label">Failed</div><div class="value" id="failed">{{ snapshot.failed }}</div></div>
+      <div class="card"><div class="label">Texts encoded</div><div class="value" id="encoded_inputs">{{ snapshot.encoded_inputs }}</div></div>
+      <div class="card"><div class="label">Last batch</div><div class="value" id="last_encode_seconds">—</div></div>
+    </section>
+    <footer><a href="{{ product_url }}">Dzen Chat</a></footer>
+    <script>
+      const queueScale = 20;
+      function setValue(id, value) { document.getElementById(id).textContent = value; }
+      function setQueue(priority, count) {
+        setValue(`${priority}_queue`, count);
+        document.getElementById(`${priority}_bar`).style.width = `${Math.min(100, count * queueScale)}%`;
+      }
+      async function refresh() {
+        const response = await fetch('/dashboard/data', { cache: 'no-store' });
+        if (!response.ok) return;
+        const data = await response.json();
+        setQueue('realtime', data.realtime_queue); setQueue('batch', data.batch_queue);
+        setValue('completed', data.completed); setValue('failed', data.failed); setValue('encoded_inputs', data.encoded_inputs);
+        setValue('last_encode_seconds', data.last_encode_seconds === null ? '—' : `${data.last_encode_seconds.toFixed(3)} s`);
+      }
+      refresh(); setInterval(refresh, 2000);
+    </script>
+  </body>
+</html>

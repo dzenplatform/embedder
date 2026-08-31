@@ -25,6 +25,7 @@ class SentenceTransformerEncoder:
             raise RuntimeError(f"embedding model directory is missing: {settings.model_dir}")
         self.model = SentenceTransformer(
             str(settings.model_dir),
+            device=settings.device,
             trust_remote_code=True,
         )
 
