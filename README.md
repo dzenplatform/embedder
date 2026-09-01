@@ -5,6 +5,8 @@ SentenceTransformer model and exposes an OpenAI-compatible
 `POST /v1/embeddings` endpoint. Realtime requests have strict priority over
 batch requests.
 
+Learn more: [Local Dzen Embedding for RAG](https://dzen.dev/blog/local-dzen-embedding-for-rag/).
+
 ## Deploy with an agent
 
 Copy this prompt and give it to your coding agent:
@@ -153,4 +155,4 @@ The complete method, results, and raw JSON are in
 
 ## License
 
-[0BSD](LICENSE) © 2026 Milkhail Kashkin <https://dzen.dev/>.
+[BSD 3-Clause](LICENSE) © 2026 Milkhail Kashkin <https://dzen.dev/>.
