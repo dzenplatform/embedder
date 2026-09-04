@@ -160,7 +160,9 @@ version, such as `v0.1.0`, builds and publishes both variants through
 `.github/workflows/docker.yml`. Pull requests and manual workflow runs build only.
 Before tagging a release, test an actual embedding request on CPU and on a
 supported NVIDIA host. A cross-build/import check does not verify GPU inference.
-Never overwrite a released version tag; bump the package version for a new release.
+The workflow skips an already published version tag, so retries can complete a
+partially published release without replacing its existing images. Bump the
+package version for a new release.
 
 ## Systemd
 
