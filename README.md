@@ -91,30 +91,76 @@ Requests without it are realtime.
 
 ## Docker
 
-```sh
-docker build -t dzen-embedder .
-# CPU
-docker run --rm \
-  -e DEVICE=cpu \
-  -e HOST=0.0.0.0 \
-  -e MODEL_DIR=/models/user-bge-m3 \
-  -v /var/lib/dzen-embedder/models:/models \
-  -p 127.0.0.1:8091:8091 \
-  dzen-embedder
+Project images use the Docker Hub repository `mxen/dzen-embedder`.
+These are publisher-maintained images, not Docker's curated “Docker Official Images”.
 
-# NVIDIA CUDA GPU
-docker run --rm --gpus all \
-  -e DEVICE=cuda \
-  -e HOST=0.0.0.0 \
-  -e MODEL_DIR=/models/user-bge-m3 \
-  -v /var/lib/dzen-embedder/models:/models \
-  -p 127.0.0.1:8091:8091 \
-  dzen-embedder
+| Tags | Platforms | Backend |
+| --- | --- | --- |
+| `0.1.0-cpu`, `cpu`, `latest` | Linux amd64 and arm64 | CPU |
+| `0.1.0-cu126`, `cu126` | Linux amd64 | NVIDIA CUDA 12.6, PyTorch 2.6.0 |
+
+Versioned tags identify a release; `cpu`, `cu126`, and `latest` move with releases.
+Use a versioned tag, or an image digest for immutable production deployments.
+Docker selects amd64/arm64 automatically from the CPU image manifest.
+The CUDA tag selects the software stack, not the GPU generation or fastest settings.
+Do not assume that a CUDA version supports every NVIDIA card; new GPU generations
+may need a separate, newer PyTorch/CUDA variant. Jetson and CUDA arm64 are not
+included in this release.
+
+MPS (Apple Metal) requires native macOS. Linux containers on a Mac run the CPU
+variant; use `make run-mps` outside Docker to use the Apple GPU.
+See [Docker GPU support](https://docs.docker.com/desktop/features/gpu/).
+
+From a checkout (or a directory containing the supplied Compose files):
+
+```sh
+# CPU: pulls the image, downloads the model into a persistent volume, then starts.
+docker compose up -d
+
+# NVIDIA: use this command instead of the CPU command.
+docker compose -f compose.yaml -f compose.cuda.yaml up -d
+
+curl --fail http://127.0.0.1:8091/ready
 ```
 
-Download the model into the persistent host directory before starting the
-container. The authenticated Nginx reverse-proxy example is in
+The NVIDIA host needs a compatible driver and the
+[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html).
+The Compose override explicitly reserves GPU 0; set `GPU_DEVICE_ID` to select
+another GPU. A tag alone does not grant GPU access.
+The driver is installed on the host, not inside the image. The CUDA PyTorch wheel
+installs its matching runtime libraries inside the image.
+
+`EMBEDDER_TAG`, `EMBEDDER_PORT`, and `MODEL_ID` can be set in `.env` or the shell.
+For example, `EMBEDDER_TAG=0.1.0-cpu docker compose up -d`.
+The model is downloaded on first use and reused from the `models` volume; changing
+`MODEL_ID` uses a separate model directory. Internet access is required to fetch it.
+The API binds to localhost by default. Containers in another Compose service can
+use `http://embedder:8091`. For external access use an authenticated proxy, such as
 `deploy/nginx/embedder.conf.example`.
+
+Build locally:
+
+```sh
+docker build --build-arg VARIANT=cpu -t mxen/dzen-embedder:0.1.0-cpu .
+docker build --platform linux/amd64 --build-arg VARIANT=cu126 -t mxen/dzen-embedder:0.1.0-cu126 .
+```
+
+The image pins PyTorch and the text inference dependencies under `deploy/docker/`.
+It intentionally excludes torchvision and torchaudio: neither is needed for text
+embeddings, and mixing their CPU/CUDA builds can break Transformers imports.
+Each build checks dependency consistency and imports the real application.
+The service runs as UID 10001 and does not silently switch CUDA requests to CPU.
+Bind-mounted model directories must be readable by this user (writable when fetching).
+
+### Publishing
+
+Configure the GitHub repository secret `DOCKERHUB_TOKEN` with a Docker Hub access
+token allowed to push `mxen/dzen-embedder`. Pushing a tag matching the package
+version, such as `v0.1.0`, builds and publishes both variants through
+`.github/workflows/docker.yml`. Pull requests and manual workflow runs build only.
+Before tagging a release, test an actual embedding request on CPU and on a
+supported NVIDIA host. A cross-build/import check does not verify GPU inference.
+Never overwrite a released version tag; bump the package version for a new release.
 
 ## Systemd
 

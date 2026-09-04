@@ -34,3 +34,6 @@ testpaths = ["tests"]
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["embedder*"]
+
+[tool.setuptools.package-data]
+embedder = ["config.yaml", "templates/*.html"]

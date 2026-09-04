@@ -1,0 +1,28 @@
+x-embedder: &embedder
+  image: mxen/dzen-embedder:${EMBEDDER_TAG:-0.1.0-cpu}
+  volumes:
+    - models:/models
+  environment:
+    MODEL_ID: ${MODEL_ID:-deepvk/USER-bge-m3}
+    MODEL_DIR: /models/${MODEL_ID:-deepvk/USER-bge-m3}
+
+services:
+  model-init:
+    <<: *embedder
+    restart: "no"
+    healthcheck:
+      disable: true
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - 'exec dzen-embedder-fetch-model --model-id "$$MODEL_ID" --model-dir "$$MODEL_DIR"'
+  embedder:
+    <<: *embedder
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${EMBEDDER_PORT:-8091}:8091"
+    depends_on:
+      model-init:
+        condition: service_completed_successfully
+
+volumes:
+  models:

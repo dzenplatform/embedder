@@ -1,5 +1,12 @@
-.git
-venv
-__pycache__
-.pytest_cache
-tests
+*
+!Dockerfile
+!pyproject.toml
+!LICENSE
+!embedder/
+!embedder/**
+!deploy/
+!deploy/docker/
+!deploy/docker/constraints.txt
+!deploy/docker/requirements.txt
+**/__pycache__
+**/*.pyc

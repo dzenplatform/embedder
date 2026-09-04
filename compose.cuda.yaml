@@ -1,0 +1,12 @@
+services:
+  model-init:
+    image: mxen/dzen-embedder:${EMBEDDER_TAG:-0.1.0-cu126}
+  embedder:
+    image: mxen/dzen-embedder:${EMBEDDER_TAG:-0.1.0-cu126}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["${GPU_DEVICE_ID:-0}"]
+              capabilities: [gpu]

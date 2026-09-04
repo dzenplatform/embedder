@@ -1,0 +1,5 @@
+# Keep the text-only inference stack identical across CPU and CUDA images.
+# torchvision and torchaudio are intentionally not installed.
+torch==2.6.0
+sentence-transformers==3.4.1
+transformers==4.57.6
