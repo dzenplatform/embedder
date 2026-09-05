@@ -1,5 +1,36 @@
 # Dzen Embedder
 
+Docker image: [mxen/dzen-embedder on Docker Hub](https://hub.docker.com/r/mxen/dzen-embedder).
+
+## Quick start
+
+```sh
+git clone https://github.com/dzenplatform/embedder.git
+cd embedder
+
+# Linux CPU
+docker compose up -d
+```
+
+The first start downloads the model. The API is available at
+`http://127.0.0.1:8091`; check readiness with
+`curl --fail http://127.0.0.1:8091/ready`.
+
+For an NVIDIA GPU, install the host driver and
+[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html),
+then use `docker compose -f compose.yaml -f compose.cuda.yaml up -d`
+instead of the CPU command. See [Docker](#docker) for image tags and configuration.
+
+**On macOS, run natively.** For Apple Silicon, run these commands from the checkout:
+
+```sh
+DEVICE=mps make setup
+DEVICE=mps make run
+```
+
+On Intel Macs, use `DEVICE=cpu` instead. Apple GPU acceleration through MPS
+requires a native macOS process and is unavailable in this Linux Docker image.
+
 Standalone single-process embedding service for [Dzen Chat](https://dzen.dev/chat/). It loads one
 SentenceTransformer model and exposes an OpenAI-compatible
 `POST /v1/embeddings` endpoint. Realtime requests have strict priority over
