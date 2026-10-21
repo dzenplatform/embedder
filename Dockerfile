@@ -5,6 +5,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DEFAULT_TIMEOUT=120
+RUN pip install --upgrade "pip>=26.2.2"
 WORKDIR /app
 COPY deploy/docker/constraints.txt deploy/docker/requirements.txt /build/
 
@@ -17,7 +18,7 @@ RUN pip install --index-url https://download.pytorch.org/whl/cu126 'torch==2.6.0
 ENV DEVICE=cuda
 
 FROM ${VARIANT} AS runtime
-COPY --from=ghcr.io/astral-sh/uv:0.8.22 /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.13.4 /uv /usr/local/bin/uv
 RUN --mount=type=cache,target=/root/.cache/uv uv pip install --system -c /build/constraints.txt -r /build/requirements.txt
 COPY pyproject.toml ./
 COPY embedder ./embedder

@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Single-process OpenAI-compatible embedding service for Dzen"
 requires-python = ">=3.12"
 dependencies = [
+  "certifi>=2026.10.19",
   "aiohttp>=3.10,<4",
   "expandvars>=1.0,<2",
   "huggingface-hub>=0.27,<1",
