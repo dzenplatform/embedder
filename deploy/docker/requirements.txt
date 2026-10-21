@@ -35,7 +35,7 @@ scikit-learn==1.9.1
 scipy==1.18.1
 sentence-transformers==3.4.1
 setuptools==84.2.1
-sympy==1.13.1
+sympy==1.14.0
 threadpoolctl==3.7.0
 tokenizers==0.22.2
 tqdm==4.70.1

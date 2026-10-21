@@ -10,11 +10,11 @@ WORKDIR /app
 COPY deploy/docker/constraints.txt deploy/docker/requirements.txt /build/
 
 FROM base AS cpu
-RUN pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.6.0+cpu'
+RUN pip install --index-url https://download.pytorch.org/whl/cpu 'torch==2.14.1+cpu'
 ENV DEVICE=cpu
 
 FROM base AS cu126
-RUN pip install --index-url https://download.pytorch.org/whl/cu126 'torch==2.6.0+cu126'
+RUN pip install --index-url https://download.pytorch.org/whl/cu126 'torch==2.14.1+cu126'
 ENV DEVICE=cuda
 
 FROM ${VARIANT} AS runtime
